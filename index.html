@@ -4,20 +4,20 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The Klaviyo Revenue Audit · Studio Commerce</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
 <style>
   :root{
-    --black:#1A1A1A; --ink:#212121; --cream:#F8F0E3; --sage:#6B8E5A; --sage-dk:#3A5028;
-    --stone:#8A8073; --sand:#C9BFB0; --oat:#EDE8E0; --line:#D8D0C4;
-    --red:#B83838; --amber:#C18434; --white:#fff;
+    --black:#1A1A1A;--ink:#212121;--cream:#F8F0E3;--sage:#6B8E5A;--sage-dk:#3A5028;
+    --stone:#8A8073;--sand:#C9BFB0;--oat:#EDE8E0;--line:#D8D0C4;--red:#B83838;--amber:#C18434;--white:#fff;
   }
   *{box-sizing:border-box;margin:0;padding:0}
-  body{font-family:Verdana,Geneva,sans-serif;background:var(--cream);color:var(--black);line-height:1.6;padding:24px}
-  .wrap{max-width:760px;margin:0 auto}
-  header{text-align:center;padding:32px 0 24px}
+  body{font-family:Verdana,Geneva,sans-serif;background:var(--cream);color:var(--black);line-height:1.65;padding:24px}
+  .wrap{max-width:780px;margin:0 auto}
+  header{text-align:center;padding:34px 0 22px}
   .brand{font-family:Georgia,serif;font-size:13px;letter-spacing:4px;text-transform:uppercase;color:var(--stone);margin-bottom:14px}
-  h1{font-family:Georgia,serif;font-size:34px;font-weight:400;line-height:1.1;margin-bottom:10px}
+  h1{font-family:Georgia,serif;font-size:36px;font-weight:400;line-height:1.08;margin-bottom:10px}
   h1 em{font-style:italic;color:var(--sage-dk)}
-  .sub{font-family:Georgia,serif;font-style:italic;font-size:16px;color:var(--stone);max-width:520px;margin:0 auto}
+  .sub{font-family:Georgia,serif;font-style:italic;font-size:16px;color:var(--stone);max-width:540px;margin:0 auto}
   .card{background:var(--white);border:1px solid var(--line);border-radius:12px;padding:28px;margin:20px 0}
   label{display:block;font-size:12px;letter-spacing:1px;text-transform:uppercase;color:var(--stone);margin-bottom:8px;font-weight:bold}
   input{width:100%;padding:14px 16px;border:1px solid var(--line);border-radius:8px;font-size:15px;font-family:inherit;background:var(--oat)}
@@ -26,30 +26,45 @@
   .hint a{color:var(--sage-dk)}
   button{width:100%;margin-top:18px;padding:15px;background:var(--black);color:var(--white);border:none;border-radius:8px;font-size:13px;letter-spacing:2px;text-transform:uppercase;font-weight:bold;cursor:pointer;font-family:inherit}
   button:hover{background:var(--ink)}
-  button:disabled{opacity:.5;cursor:not-allowed}
+  button.ghost{background:transparent;color:var(--black);border:1px solid var(--line)}
   .privacy{font-size:11px;color:var(--stone);text-align:center;margin-top:14px}
-  /* report */
   #report{display:none}
-  .score-ring{text-align:center;padding:10px 0 20px}
-  .score-num{font-family:Georgia,serif;font-size:64px;font-weight:500;line-height:1}
-  .score-lbl{font-size:12px;letter-spacing:2px;text-transform:uppercase;color:var(--stone);margin-top:4px}
-  .stats{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0}
-  .stat{flex:1;min-width:120px;background:var(--oat);border:1px solid var(--line);border-radius:8px;padding:12px 14px}
-  .stat .l{font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--stone);margin-bottom:4px}
-  .stat .v{font-family:Georgia,serif;font-size:22px;font-weight:500}
-  h2{font-family:Georgia,serif;font-size:13px;font-weight:bold;text-transform:uppercase;letter-spacing:2px;color:var(--sage-dk);margin:24px 0 12px;border-bottom:1px solid var(--line);padding-bottom:8px}
-  .check{display:flex;align-items:flex-start;gap:12px;padding:11px 0;border-bottom:1px solid var(--oat)}
-  .dot{width:10px;height:10px;border-radius:50%;margin-top:6px;flex-shrink:0}
-  .pass{background:var(--sage)} .warn{background:var(--amber)} .fail{background:var(--red)}
-  .check .lab{font-weight:bold;font-size:14px}
-  .check .det{font-size:13px;color:var(--stone)}
-  .check .area{font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--stone);margin-left:auto;white-space:nowrap;padding-top:2px}
-  .spinner{display:none;text-align:center;padding:30px}
+  .spinner{display:none;text-align:center;padding:36px}
   .spinner.on{display:block}
-  .spin{width:36px;height:36px;border:3px solid var(--oat);border-top-color:var(--sage);border-radius:50%;animation:s 1s linear infinite;margin:0 auto 14px}
+  .spin{width:38px;height:38px;border:3px solid var(--oat);border-top-color:var(--sage);border-radius:50%;animation:s 1s linear infinite;margin:0 auto 14px}
   @keyframes s{to{transform:rotate(360deg)}}
   .err{display:none;background:rgba(184,56,56,.08);border-left:3px solid var(--red);color:#7A1818;padding:14px 16px;border-radius:0 8px 8px 0;margin-top:16px;font-size:14px}
-  .cta{background:rgba(220,235,220,.5);border-left:3px solid var(--sage);padding:16px 18px;border-radius:0 8px 8px 0;margin-top:22px;font-size:14px}
+
+  /* ===== REPORT (also used for PDF) ===== */
+  .rpt{background:var(--white);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+  .rpt-cover{background:linear-gradient(150deg,#DDDFD4 0%,#EFE0CC 55%,#E8B894 100%);padding:40px 36px}
+  .rpt-cover .bd{font-family:Georgia,serif;font-size:11px;letter-spacing:4px;text-transform:uppercase;color:var(--black);margin-bottom:10px;font-weight:bold}
+  .rpt-cover h2{font-family:Georgia,serif;font-size:32px;font-weight:400;line-height:1.1}
+  .rpt-cover h2 em{font-style:italic;color:var(--sage-dk)}
+  .rpt-cover .for{font-family:Georgia,serif;font-style:italic;font-size:14px;color:#3A2818;margin-top:8px}
+  .rpt-body{padding:32px 36px}
+  .scorebox{display:flex;align-items:center;gap:24px;padding:22px;background:var(--oat);border-radius:10px;margin-bottom:8px}
+  .scorebox .num{font-family:Georgia,serif;font-size:60px;font-weight:500;line-height:1}
+  .scorebox .meta .t{font-family:Georgia,serif;font-size:18px;font-weight:600;margin-bottom:3px}
+  .scorebox .meta .d{font-size:13px;color:var(--stone)}
+  .stats{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0 6px}
+  .stat{flex:1;min-width:140px;background:#fff;border:1px solid var(--line);border-radius:8px;padding:12px 14px}
+  .stat .l{font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--stone);margin-bottom:4px}
+  .stat .v{font-family:Georgia,serif;font-size:22px;font-weight:500}
+  h3{font-family:Georgia,serif;font-size:12px;font-weight:bold;text-transform:uppercase;letter-spacing:2px;color:var(--sage-dk);margin:26px 0 10px;border-bottom:1px solid var(--line);padding-bottom:7px}
+  .narr{font-size:13.5px;color:#2A2520;margin-bottom:10px}
+  .area-block{margin-bottom:6px}
+  .check{display:flex;align-items:flex-start;gap:11px;padding:9px 0;border-bottom:1px solid var(--oat)}
+  .check:last-child{border-bottom:none}
+  .dot{width:9px;height:9px;border-radius:50%;margin-top:6px;flex-shrink:0}
+  .pass{background:var(--sage)}.warn{background:var(--amber)}.fail{background:var(--red)}
+  .check .lab{font-weight:bold;font-size:13.5px}
+  .check .det{font-size:12.5px;color:var(--stone)}
+  .pri{background:rgba(245,220,196,.4);border-left:3px solid var(--amber);border-radius:0 8px 8px 0;padding:8px 12px;margin:6px 0;font-size:13px}
+  .pri b{color:var(--black)}
+  .cta{background:rgba(220,235,220,.5);border-left:3px solid var(--sage);padding:16px 18px;border-radius:0 8px 8px 0;margin-top:24px;font-size:13.5px}
+  .rpt-foot{padding:18px 36px;border-top:1px solid var(--line);font-size:11px;color:var(--stone);text-align:center}
+  .btnrow{display:flex;gap:10px;margin-top:18px}
   footer{text-align:center;font-size:12px;color:var(--stone);padding:24px 0}
 </style>
 </head>
@@ -58,107 +73,155 @@
   <header>
     <div class="brand">Studio Commerce</div>
     <h1>The Klaviyo<br><em>Revenue Audit</em></h1>
-    <p class="sub">Connect your account and get an instant health check of your flows, tracking, segments, and performance.</p>
+    <p class="sub">Connect your account and get an instant health report on your flows, tracking, segments and performance.</p>
   </header>
 
   <div class="card" id="input-card">
     <label for="key">Your Klaviyo Private API Key</label>
     <input id="key" type="password" placeholder="pk_xxxxxxxxxxxxxxxxxxxx" autocomplete="off">
-    <div class="hint">
-      Find this in Klaviyo: <strong>Settings → API Keys → Create Private API Key</strong>.
-      Give it <strong>read-only</strong> access. <a href="https://help.klaviyo.com/hc/en-us/articles/7423954176283" target="_blank" rel="noopener">How to create one →</a>
-    </div>
+    <div class="hint">Find this in Klaviyo: <strong>Settings → API Keys → Create Private API Key</strong>. Give it <strong>read-only</strong> access. <a href="https://help.klaviyo.com/hc/en-us/articles/7423954176283" target="_blank" rel="noopener">How to create one →</a></div>
     <button id="run">Run my audit</button>
-    <p class="privacy">🔒 Your key is used once to read your account and is never stored or saved.</p>
+    <p class="privacy">🔒 Your key is used once to read your account and is never stored.</p>
     <div class="err" id="err"></div>
   </div>
 
-  <div class="spinner" id="spinner">
-    <div class="spin"></div>
-    <p>Reading your account and running the checks…</p>
-  </div>
+  <div class="spinner" id="spinner"><div class="spin"></div><p>Reading your account and building your report…</p></div>
 
   <div id="report">
-    <div class="card">
-      <div class="score-ring">
-        <div class="score-num" id="score">–</div>
-        <div class="score-lbl">Account Health Score</div>
-      </div>
-      <div class="stats" id="stats"></div>
+    <div class="rpt" id="rpt"></div>
+    <div class="btnrow">
+      <button id="pdf">Download PDF report</button>
+      <button class="ghost" onclick="location.reload()">Run another audit</button>
     </div>
-    <div class="card">
-      <h2>Priority Fixes</h2>
-      <div id="priorities"></div>
-      <h2>Full Results</h2>
-      <div id="checks"></div>
-      <div class="cta">
-        <strong>Want these fixes done for you?</strong> Studio Commerce builds and optimises Klaviyo for product brands —
-        flows, segments, campaigns and deliverability. Reply to the email this audit came from, or get in touch to talk about working together.
-      </div>
-    </div>
-    <button onclick="location.reload()">Run another audit</button>
   </div>
 
   <footer>Studio Commerce · The Klaviyo Revenue Audit</footer>
 </div>
 
 <script>
-const $ = (id) => document.getElementById(id);
-$("run").addEventListener("click", async () => {
-  const apiKey = $("key").value.trim();
-  $("err").style.display = "none";
-  if (!apiKey.startsWith("pk_")) {
-    $("err").textContent = "Please enter a valid Private API Key (it starts with pk_).";
-    $("err").style.display = "block";
-    return;
-  }
-  $("input-card").style.display = "none";
-  $("spinner").classList.add("on");
-  try {
-    const res = await fetch("/.netlify/functions/audit", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ apiKey }),
-    });
-    const data = await res.json();
-    if (!res.ok) throw new Error(data.error || "Audit failed.");
+const $=(id)=>document.getElementById(id);
+
+$("run").addEventListener("click",async()=>{
+  const apiKey=$("key").value.trim();
+  $("err").style.display="none";
+  if(!apiKey.startsWith("pk_")){$("err").textContent="Please enter a valid Private API Key (it starts with pk_).";$("err").style.display="block";return;}
+  $("input-card").style.display="none";$("spinner").classList.add("on");
+  try{
+    const res=await fetch("/.netlify/functions/audit",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({apiKey})});
+    const data=await res.json();
+    if(!res.ok)throw new Error(data.error||"Audit failed.");
     render(data);
-  } catch (e) {
-    $("spinner").classList.remove("on");
-    $("input-card").style.display = "block";
-    $("err").textContent = e.message;
-    $("err").style.display = "block";
+  }catch(e){
+    $("spinner").classList.remove("on");$("input-card").style.display="block";
+    $("err").textContent=e.message;$("err").style.display="block";
   }
 });
 
-function render(d) {
-  $("spinner").classList.remove("on");
-  $("report").style.display = "block";
-  $("score").textContent = d.score;
-  $("score").style.color = d.score >= 70 ? "var(--sage-dk)" : d.score >= 45 ? "var(--amber)" : "var(--red)";
+function band(score){return score>=70?"strong":score>=45?"a mixed picture":"significant room to improve";}
+function scoreColor(s){return s>=70?"var(--sage-dk)":s>=45?"var(--amber)":"var(--red)";}
 
-  const s = d.summary;
-  const money = (n) => n != null ? n.toLocaleString() : "–";
-  $("stats").innerHTML = [
-    ["Revenue (90d)", money(s.revenue)],
-    ["Orders (90d)", money(s.orders)],
-    ["Avg Order Value", money(s.aov)],
-    ["Cart → Checkout", s.cartToCheckout != null ? s.cartToCheckout + "%" : "–"],
-    ["Live Flows", s.liveFlows + " / " + s.totalFlows],
-    ["Segments", s.segments],
-  ].map(([l, v]) => `<div class="stat"><div class="l">${l}</div><div class="v">${v}</div></div>`).join("");
-
-  const row = (c) => `<div class="check"><span class="dot ${c.status}"></span>
-    <div><div class="lab">${c.label}</div><div class="det">${c.detail}</div></div>
-    <span class="area">${c.area || ""}</span></div>`;
-
-  $("priorities").innerHTML = d.priorities.length
-    ? d.priorities.map((p) => `<div class="check"><span class="dot ${p.status}"></span>
-        <div><div class="lab">${p.label}</div><div class="det">${p.detail}</div></div></div>`).join("")
-    : "<p style='color:var(--sage-dk)'>No critical issues found — strong account health.</p>";
-
-  $("checks").innerHTML = d.checks.map(row).join("");
+// Build narrative per area from the checks
+function narrative(area,checks,s){
+  const a=checks.filter(c=>c.area===area);
+  const fails=a.filter(c=>c.status==="fail").map(c=>c.label);
+  const warns=a.filter(c=>c.status==="warn").map(c=>c.label);
+  const passes=a.filter(c=>c.status==="pass").length;
+  if(area==="Flows"){
+    if(fails.length===0&&warns.length===0)return "Your core revenue flows are all live. This is the foundation of automated email revenue — welcome, cart, checkout, browse, post-purchase and win-back are all working for you.";
+    let t="Flows are where automated revenue is won or lost. ";
+    if(fails.length)t+="Currently missing or inactive: "+fails.join(", ")+". Each of these captures a specific high-intent moment — leaving them off means that revenue goes uncaptured entirely. ";
+    if(warns.length)t+="Built but not live: "+warns.join(", ")+" — these just need switching on and testing. ";
+    return t;
+  }
+  if(area==="Tracking"){
+    if(fails.length===0&&warns.length===0)return "Tracking is healthy — your key events are firing and your catalogue is synced, which means flows and dynamic product feeds have the data they need to work.";
+    let t="Tracking is the plumbing — if it breaks, flows stop firing. ";
+    if(fails.length)t+="Issues found: "+fails.join(", ")+". This needs fixing first, because flows built on broken tracking won't trigger. ";
+    if(warns.length)t+="Worth checking: "+warns.join(", ")+". ";
+    return t;
+  }
+  if(area==="Performance"){
+    let t="";
+    if(s.cartToCheckout!=null){
+      t+= s.cartToCheckout>=45 ? `Your cart-to-checkout rate of ${s.cartToCheckout}% is healthy. ` : `Your cart-to-checkout rate is ${s.cartToCheckout}%, below the 45–55% benchmark — a sign that an abandoned cart flow and a smoother checkout could recover meaningful revenue. `;
+    }
+    if(s.aov)t+=`Average order value over the last 90 days is ${s.aov.toLocaleString()}. Set-building prompts and a free-shipping threshold nudge are the fastest ways to lift this.`;
+    return t||"Performance data is limited — once tracking is fully live, these numbers will populate.";
+  }
+  if(area==="Segments"){
+    if(fails.length===0&&warns.length===0)return "Your segmentation is in good shape — you have engagement-based segments and a suppression strategy, which protects deliverability and means campaigns reach the right people.";
+    let t="Segmentation decides who receives your sends. ";
+    if(fails.includes("Engagement segments"))t+="There's no engaged segment, which suggests campaigns may be going to your full list — this damages deliverability over time. ";
+    if(warns.includes("Sunset / suppression segment"))t+="No sunset/suppression segment means unengaged profiles are still being mailed, dragging down your sender reputation. ";
+    t+="Building a clear segment structure is a quick, high-impact fix.";
+    return t;
+  }
+  return "";
 }
+
+function render(d){
+  $("spinner").classList.remove("on");
+  $("report").style.display="block";
+  const s=d.summary;
+  const money=(n)=>n!=null?n.toLocaleString():"–";
+  const areas=["Flows","Tracking","Performance","Segments"];
+
+  const checkRow=(c)=>`<div class="check"><span class="dot ${c.status}"></span><div><div class="lab">${c.label}</div><div class="det">${c.detail}</div></div></div>`;
+
+  let areaHTML="";
+  areas.forEach(area=>{
+    const rows=d.checks.filter(c=>c.area===area);
+    if(!rows.length)return;
+    areaHTML+=`<h3>${area}</h3><div class="narr">${narrative(area,d.checks,s)}</div><div class="area-block">${rows.map(checkRow).join("")}</div>`;
+  });
+
+  const priHTML=d.priorities.length
+    ? d.priorities.map(p=>`<div class="pri"><b>${p.label}.</b> ${p.detail}</div>`).join("")
+    : `<div class="narr">No critical issues found — your account is in strong health. Focus on optimisation and testing from here.</div>`;
+
+  $("rpt").innerHTML=`
+    <div class="rpt-cover">
+      <div class="bd">Studio Commerce</div>
+      <h2>Klaviyo<br><em>Revenue Audit</em></h2>
+      <div class="for">An instant health report for your account</div>
+    </div>
+    <div class="rpt-body">
+      <div class="scorebox">
+        <div class="num" style="color:${scoreColor(d.score)}">${d.score}</div>
+        <div class="meta"><div class="t">Account Health Score</div><div class="d">Your account is in ${band(d.score)} shape. Here's the full breakdown.</div></div>
+      </div>
+      <div class="stats">
+        <div class="stat"><div class="l">Revenue (90d)</div><div class="v">${money(s.revenue)}</div></div>
+        <div class="stat"><div class="l">Orders (90d)</div><div class="v">${money(s.orders)}</div></div>
+        <div class="stat"><div class="l">Avg Order Value</div><div class="v">${money(s.aov)}</div></div>
+      </div>
+      <div class="stats">
+        <div class="stat"><div class="l">Cart → Checkout</div><div class="v">${s.cartToCheckout!=null?s.cartToCheckout+"%":"–"}</div></div>
+        <div class="stat"><div class="l">Live Flows</div><div class="v">${s.liveFlows} / ${s.totalFlows}</div></div>
+        <div class="stat"><div class="l">Segments</div><div class="v">${s.segments}</div></div>
+      </div>
+
+      <h3>Priority Fixes</h3>
+      ${priHTML}
+
+      ${areaHTML}
+
+      <div class="cta"><b>Want these fixes done for you?</b> Studio Commerce builds and optimises Klaviyo for product brands — flows, segments, campaigns and deliverability. Reply to the email this audit came from to talk about working together.</div>
+    </div>
+    <div class="rpt-foot">Studio Commerce · The Klaviyo Revenue Audit · This report is a diagnostic snapshot based on the last 90 days of account data.</div>
+  `;
+}
+
+$("pdf").addEventListener("click",()=>{
+  const el=$("rpt");
+  html2pdf().set({
+    margin:0,filename:"klaviyo-revenue-audit.pdf",
+    image:{type:"jpeg",quality:0.98},
+    html2canvas:{scale:2,useCORS:true},
+    jsPDF:{unit:"mm",format:"a4",orientation:"portrait"},
+    pagebreak:{mode:["css","legacy"]}
+  }).from(el).save();
+});
 </script>
 </body>
 </html>
